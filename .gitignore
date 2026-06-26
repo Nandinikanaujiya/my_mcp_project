@@ -1,0 +1,19 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local env secrets
+.env
+
+# Dependencies
+node_modules/
+
+# Zip artifacts
+mcp_project.zip
