@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Context Protocol (MCP) Interactive Showcase</title>
+    <meta name="description" content="Explore my_mcp_project, an interactive showcase demonstrating Model Context Protocol (MCP) servers, clients, and custom toolsets.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0f14;
+            --card-bg: rgba(22, 28, 45, 0.4);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary: #4f46e5;
+            --primary-glow: rgba(79, 70, 229, 0.4);
+            --secondary: #06b6d4;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.2);
+            --console-bg: #07090e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Ambient Glow Backgrounds */
+        .ambient-glow-1 {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.15) 0%, rgba(0,0,0,0) 70%);
+            top: -200px;
+            left: -200px;
+            z-index: -1;
+            filter: blur(80px);
+        }
+
+        .ambient-glow-2 {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(6, 181, 212, 0.1) 0%, rgba(0,0,0,0) 70%);
+            bottom: 10%;
+            right: -100px;
+            z-index: -1;
+            filter: blur(80px);
+        }
+
+        header {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--secondary);
+            box-shadow: 0 0 10px var(--secondary);
+        }
+
+        .github-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .github-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Hero Area */
+        .hero {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 60px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 56px;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 20px;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto 40px auto;
+        }
+
+        /* Main Dashboard Grid */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 100px 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 968px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 40px;
+            }
+        }
+
+        /* Premium Glassmorphic Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%);
+            pointer-events: none;
+        }
+
+        .card:hover {
+            border-color: rgba(79, 70, 229, 0.3);
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Simulated Terminal / Console */
+        .console-container {
+            background-color: var(--console-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            font-family: 'Consolas', 'Courier New', monospace;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .console-header {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .console-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background: #ef4444; }
+        .dot-yellow { background: #f59e0b; }
+        .dot-green { background: #10b981; }
+
+        .console-tab {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: rgba(255,255,255,0.05);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .console-body {
+            padding: 20px;
+            height: 320px;
+            overflow-y: auto;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .line {
+            display: flex;
+            gap: 10px;
+        }
+
+        .prompt {
+            color: var(--secondary);
+            font-weight: bold;
+            user-select: none;
+        }
+
+        .input-text {
+            color: var(--text-main);
+        }
+
+        .output-text {
+            color: var(--accent);
+        }
+
+        .sys-text {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .rpc-request {
+            color: #a5b4fc;
+        }
+
+        .rpc-response {
+            color: #f472b6;
+        }
+
+        /* Interactive Controls */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .selector-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        select, input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary) 0%, #312e81 100%);
+            border: none;
+            padding: 14px 24px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px var(--primary-glow);
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--primary-glow);
+            filter: brightness(1.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Project Chapters List */
+        .chapters-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chapter-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chapter-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(6, 181, 212, 0.3);
+            transform: translateX(4px);
+        }
+
+        .chapter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .chapter-num {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        .chapter-badge {
+            font-size: 10px;
+            background: rgba(79, 70, 229, 0.2);
+            border: 1px solid rgba(79, 70, 229, 0.3);
+            padding: 2px 8px;
+            border-radius: 10px;
+            color: #c7d2fe;
+        }
+
+        .chapter-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .chapter-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Micro-Animations & Status Indicators */
+        .pulse-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            position: relative;
+            display: inline-block;
+        }
+
+        .pulse-indicator::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-color: var(--accent);
+            animation: pulse 1.8s infinite;
+            top: 0;
+            left: 0;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(3.5); opacity: 0; }
+        }
+
+        /* Footer */
+        footer {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        footer p {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow-1"></div>
+    <div class="ambient-glow-2"></div>
+
+    <!-- Navigation Header -->
+    <header>
+        <div class="logo">
+            <span class="logo-dot"></span>
+            my_mcp_project
+        </div>
+        <a href="https://github.com/Nandinikanaujiya/my_mcp_project" class="github-btn" target="_blank" id="github-link">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+            GitHub Repo
+        </a>
+    </header>
+
+    <!-- Hero Title -->
+    <section class="hero">
+        <h1>Model Context Protocol (MCP) Showcase</h1>
+        <p>Interactive playground and architectural dashboard explaining standard input/output (stdio), HTTP Server-Sent Events, custom packaging, and secure tool execution.</p>
+    </section>
+
+    <!-- Main Grid Dashboard -->
+    <main class="container">
+        
+        <!-- Left Side: Interactive JSON-RPC Simulation Terminal -->
+        <section class="card" id="mcp-playground">
+            <h2 class="card-title">
+                <span class="pulse-indicator"></span>
+                Interactive MCP Playground
+            </h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 14px;">
+                Simulate how an LLM Agent invokes MCP tools on the backend. Select a tool and execute it to watch the live JSON-RPC negotiation.
+            </p>
+
+            <div class="console-container">
+                <div class="console-header">
+                    <div class="console-dots">
+                        <span class="dot dot-red"></span>
+                        <span class="dot dot-yellow"></span>
+                        <span class="dot dot-green"></span>
+                    </div>
+                    <div class="console-tab">mcp-client-session</div>
+                </div>
+                <div class="console-body" id="console">
+                    <div class="line">
+                        <span class="prompt">$</span>
+                        <span class="input-text">Initialize MCP client...</span>
+                    </div>
+                    <div class="line">
+                        <span class="sys-text">Connecting to server over STDIO/HTTP...</span>
+                    </div>
+                    <div class="line">
+                        <span class="sys-text">Server connected. Listing tools: ['fetch', 'process', 'search']</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls-grid">
+                <div>
+                    <label class="selector-label" for="tool-select">Select MCP Tool</label>
+                    <select id="tool-select" onchange="updateArgumentsInput()">
+                        <option value="fetch">fetch() - Retrieve mock database info</option>
+                        <option value="process">process(path) - Process file/dataset</option>
+                        <option value="search">search(query) - DuckDuckGo Web Search</option>
+                    </select>
+                </div>
+                
+                <div id="args-container" style="display: none;">
+                    <label class="selector-label" id="args-label" for="arg-input">Arguments</label>
+                    <input type="text" id="arg-input" placeholder="">
+                </div>
+
+                <button class="btn" id="run-btn" onclick="executeMockRPC()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    Run Tool Call
+                </button>
+            </div>
+        </section>
+
+        <!-- Right Side: Project Roadmap & Chapter Navigation -->
+        <section class="card" id="chapters-dashboard">
+            <h2 class="card-title">Project Roadmap & Components</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 14px;">
+                `my_mcp_project` is divided into chapters representing progressive learning modules of the protocol.
+            </p>
+
+            <div class="chapters-list">
+                
+                <div class="chapter-item" onclick="simulateChapterLogs(1)">
+                    <div class="chapter-header">
+                        <span class="chapter-num">Chapter 1</span>
+                        <span class="chapter-badge">Stdio</span>
+                    </div>
+                    <div class="chapter-title">Basic Stdio MCP Server</div>
+                    <div class="chapter-desc">Builds a python-based client-server subprocess. Defines tools like <code>fetch</code> and <code>process</code>.</div>
+                </div>
+
+                <div class="chapter-item" onclick="simulateChapterLogs(2)">
+                    <div class="chapter-header">
+                        <span class="chapter-num">Chapter 2</span>
+                        <span class="chapter-badge">SSE / HTTP</span>
+                    </div>
+                    <div class="chapter-title">SSE Web Server</div>
+                    <div class="chapter-desc">Runs an HTTP Server-Sent Events gateway on port 8050. Unified client connects stdio and web tools.</div>
+                </div>
+
+                <div class="chapter-item" onclick="simulateChapterLogs(3)">
+                    <div class="chapter-header">
+                        <span class="chapter-num">Chapter 3</span>
+                        <span class="chapter-badge">Third Party</span>
+                    </div>
+                    <div class="chapter-title">Community MCP & API Integration</div>
+                    <div class="chapter-desc">Spins up community servers dynamically using <code>uvx</code> and integrates Tavily Search.</div>
+                </div>
+
+                <div class="chapter-item" onclick="simulateChapterLogs(4)">
+                    <div class="chapter-header">
+                        <span class="chapter-num">Chapter 4 & PyPI</span>
+                        <span class="chapter-badge">Packaging</span>
+                    </div>
+                    <div class="chapter-title">Custom Tool Packaging</div>
+                    <div class="chapter-desc">Compiles the <code>agentic_terminal</code> package using setuptools and distributes it for local installation.</div>
+                </div>
+
+                <div class="chapter-item" onclick="simulateChapterLogs(6)">
+                    <div class="chapter-header">
+                        <span class="chapter-num">Chapter 6</span>
+                        <span class="chapter-badge">Docker</span>
+                    </div>
+                    <div class="chapter-title">Secure Containerized Gateway</div>
+                    <div class="chapter-desc">Packages the server inside a sandboxed Docker image to run arbitrary bash commands securely.</div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>Built with ❤️ by Nandini Kanaujiya.</p>
+        <p style="font-size: 12px; color: rgba(255,255,255,0.2);">Powered by Model Context Protocol & FastMCP.</p>
+    </footer>
+
+    <script>
+        function updateArgumentsInput() {
+            const tool = document.getElementById("tool-select").value;
+            const argsContainer = document.getElementById("args-container");
+            const argsLabel = document.getElementById("args-label");
+            const argInput = document.getElementById("arg-input");
+
+            if (tool === "fetch") {
+                argsContainer.style.display = "none";
+            } else if (tool === "process") {
+                argsContainer.style.display = "block";
+                argsLabel.textContent = "Argument: path (string)";
+                argInput.placeholder = "/path/to/dataset.csv";
+                argInput.value = "/path/to/dataset.csv";
+            } else if (tool === "search") {
+                argsContainer.style.display = "block";
+                argsLabel.textContent = "Argument: query (string)";
+                argInput.placeholder = "Latest updates on Model Context Protocol";
+                argInput.value = "Latest updates on Model Context Protocol";
+            }
+        }
+
+        let msgCounter = 1;
+        function executeMockRPC() {
+            const tool = document.getElementById("tool-select").value;
+            const argVal = document.getElementById("arg-input").value;
+            const consoleEl = document.getElementById("console");
+
+            // Format RPC request payload
+            let rpcRequest = {
+                jsonrpc: "2.0",
+                method: "tools/call",
+                params: {
+                    name: tool,
+                    arguments: {}
+                },
+                id: msgCounter++
+            };
+
+            if (tool !== "fetch") {
+                const keyName = (tool === "process") ? "path" : "query";
+                rpcRequest.params.arguments[keyName] = argVal;
+            }
+
+            // Append request to console
+            appendLine(`--> Client sending Request ID: ${rpcRequest.id}`, "rpc-request");
+            appendLine(JSON.stringify(rpcRequest, null, 2), "sys-text");
+
+            // Mock server processing delay
+            appendLine(`[Server] Executing tool '${tool}'...`, "sys-text");
+
+            setTimeout(() => {
+                let rpcResponse = {
+                    jsonrpc: "2.0",
+                    result: {
+                        content: []
+                    },
+                    id: rpcRequest.id
+                };
+
+                if (tool === "fetch") {
+                    rpcResponse.result.content.push({
+                        type: "text",
+                        text: '{"data": "Hello MCP!"}'
+                    });
+                } else if (tool === "process") {
+                    rpcResponse.result.content.push({
+                        type: "text",
+                        text: `Processing: ${argVal || "/path/to/dataset.csv"}`
+                    });
+                } else if (tool === "search") {
+                    rpcResponse.result.content.push({
+                        type: "text",
+                        text: `Searching DuckDuckGo for: ${argVal || "Latest updates on Model Context Protocol"}`
+                    });
+                }
+
+                // Append response to console
+                appendLine(`<-- Server returned Response ID: ${rpcResponse.id}`, "rpc-response");
+                appendLine(JSON.stringify(rpcResponse, null, 2), "output-text");
+                consoleEl.scrollTop = consoleEl.scrollHeight;
+            }, 800);
+
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        function simulateChapterLogs(chapterNum) {
+            const consoleEl = document.getElementById("console");
+            consoleEl.innerHTML = ""; // Clear console
+
+            if (chapterNum === 1) {
+                appendLine("$ python CH-1_createMCP/2_python_client.py", "input-text");
+                appendLine("INFO: Starting MCP server 'FastMCP-b296' with transport 'stdio'", "sys-text");
+                appendLine("Tools available: ['fetch', 'process']", "sys-text");
+                appendLine("Calling tool: process(path='/path/to/path')", "sys-text");
+                appendLine("Result from process tool: Processing: /path/to/path", "output-text");
+            } else if (chapterNum === 2) {
+                appendLine("$ python CH-2_HTTP_MCP/1_http_mcp.py", "input-text");
+                appendLine("INFO: Starting MCP server 'ddg_mcp' on http://0.0.0.0:8050/mcp", "sys-text");
+                appendLine("INFO: Uvicorn running on http://0.0.0.0:8050", "sys-text");
+                appendLine("$ python CH-2_HTTP_MCP/2_langchain_client.py", "input-text");
+                appendLine("Tools Available from stdio & HTTP: ['fetch', 'process', 'search']", "output-text");
+            } else if (chapterNum === 3) {
+                appendLine("$ python CH-3_3rdParty_MCPs/community_mcp.py", "input-text");
+                appendLine("Spawning duckduckgo-mcp-server dynamically via uvx...", "sys-text");
+                appendLine("Available tool: search", "sys-text");
+                appendLine("Result: Capital of France is Paris.", "output-text");
+            } else if (chapterNum === 4) {
+                appendLine("$ cd MCP_PYPI && pip install -e .", "input-text");
+                appendLine("Building wheels for agentic_terminal... done.", "sys-text");
+                appendLine("Successfully installed agentic_terminal-0.1.0", "sys-text");
+                appendLine("$ python test.py", "input-text");
+                appendLine("INFO: Starting MCP server 'FastMCP-08d0' with transport 'stdio'", "output-text");
+            } else if (chapterNum === 6) {
+                appendLine("$ docker build -t mcp-gateway -f CH-6_MCP_Docker/Dockerfile .", "input-text");
+                appendLine("STEP 1: FROM python:3.11-slim ... done.", "sys-text");
+                appendLine("STEP 5: COPY CH-6_MCP_Docker/gateway.py . ... done.", "sys-text");
+                appendLine("Successfully built image mcp-gateway:latest", "sys-text");
+                appendLine("$ docker run -p 8050:8050 mcp-gateway", "input-text");
+                appendLine("Uvicorn running on http://0.0.0.0:8050", "output-text");
+            }
+
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        function appendLine(text, className) {
+            const consoleEl = document.getElementById("console");
+            const line = document.createElement("div");
+            line.className = "line";
+            
+            if (className === "input-text") {
+                line.innerHTML = `<span class="prompt">$</span> <span class="${className}">${text.replace("$ ", "")}</span>`;
+            } else {
+                line.innerHTML = `<pre class="${className}">${text}</pre>`;
+            }
+            
+            consoleEl.appendChild(line);
+        }
+
+        // Initialize arguments
+        updateArgumentsInput();
+    </script>
+</body>
+</html>
