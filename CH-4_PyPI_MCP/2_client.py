@@ -1,45 +1,44 @@
-from langchain_mcp_adapters.client import MultiServerMCPClient
+"""Chapter 4: LangChain client connecting to the local agentic_terminal MCP package."""
+
 import asyncio
+import os
+import sys
+
+from langchain_mcp_adapters.client import MultiServerMCPClient
 
 
-async def main():
+def _resolve_python() -> str:
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for candidate in (
+        os.path.join(root, ".venv", "Scripts", "python.exe"),
+        os.path.join(root, ".venv", "bin", "python"),
+    ):
+        if os.path.isfile(candidate):
+            return candidate
+    return sys.executable
 
+
+async def main() -> None:
     client = MultiServerMCPClient(
         {
             "agentic_terminal": {
                 "transport": "stdio",
-                "command": "uvx",
-                "args": ["agentic_terminal"]
+                "command": _resolve_python(),
+                "args": ["-m", "agentic_terminal.main"],
             }
         }
     )
 
-    # Get all available tools
     tools = await client.get_tools()
+    print("Available tools:", [tool.name for tool in tools])
 
-    # Print tool names
-    for tool in tools:
-        print("Available tool:", tool.name)
-
-        
-
-    # Find the search tool
-    search_tool = next(
-        (tool for tool in tools if tool.name == "search"),
-        None
-    )
-
-    if search_tool is None:
-        print("Search tool not found!")
+    py_tool = next((tool for tool in tools if tool.name == "python_code"), None)
+    if py_tool is None:
+        print("python_code tool not found!")
         return
 
-    # Call the tool
-    result = await search_tool.ainvoke({
-        "query": "What is the capital of France?"
-    })
-
-    print("\nTool Result:\n")
-    print(result)
+    result = await py_tool.ainvoke({"code": "print('Hello from agentic_terminal MCP!')"})
+    print("\nTool Result:\n", result)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,15 @@
+services:
+  mcp-gateway:
+    build:
+      context: ..
+      dockerfile: CH-6_MCP_Docker/Dockerfile
+    container_name: mcp-docker-gateway
+    ports:
+      - "8050:8050"
+    environment:
+      - AGENTIC_TERMINAL_ROOT=/workspace
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=8050
+    volumes:
+      - ./workspace:/workspace
+    restart: unless-stopped

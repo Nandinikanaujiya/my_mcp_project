@@ -1,43 +1,35 @@
-from langchain_mcp_adapters.client import MultiServerMCPClient
+"""Chapter 3: Connects to a third-party MCP server (duckduckgo-mcp-server) via uvx."""
+
 import asyncio
+import shutil
+
+from langchain_mcp_adapters.client import MultiServerMCPClient
 
 
-async def main():
+async def main() -> None:
+    if not shutil.which("uvx"):
+        raise RuntimeError("uvx is required to run community MCP servers. Install uv first.")
 
     client = MultiServerMCPClient(
         {
-            "data_fetch_mcp_stdio": {
+            "duckduckgo_mcp": {
                 "transport": "stdio",
                 "command": "uvx",
-                "args": ["duckduckgo-mcp-server"]
+                "args": ["duckduckgo-mcp-server"],
             }
         }
     )
 
-    # Get all available tools
     tools = await client.get_tools()
+    print("Available tools:", [tool.name for tool in tools])
 
-    # Print tool names
-    for tool in tools:
-        print("Available tool:", tool.name)
-
-    # Find the search tool
-    search_tool = next(
-        (tool for tool in tools if tool.name == "search"),
-        None
-    )
-
+    search_tool = next((tool for tool in tools if tool.name == "search"), None)
     if search_tool is None:
         print("Search tool not found!")
         return
 
-    # Call the tool
-    result = await search_tool.ainvoke({
-        "query": "What is the capital of France?"
-    })
-
-    print("\nTool Result:\n")
-    print(result)
+    result = await search_tool.ainvoke({"query": "What is the capital of France?"})
+    print("\nTool Result:\n", result)
 
 
 if __name__ == "__main__":

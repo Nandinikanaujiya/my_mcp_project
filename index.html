@@ -508,9 +508,11 @@
                 <div>
                     <label class="selector-label" for="tool-select">Select MCP Tool</label>
                     <select id="tool-select" onchange="updateArgumentsInput()">
-                        <option value="fetch">fetch() - Retrieve mock database info</option>
+                        <option value="fetch">fetch(resource) - Retrieve server dataset</option>
                         <option value="process">process(path) - Process file/dataset</option>
-                        <option value="search">search(query) - DuckDuckGo Web Search</option>
+                        <option value="search">search(query) - DuckDuckGo / HTTP Search</option>
+                        <option value="python_code">terminal_python_code(code) - Sandboxed Python</option>
+                        <option value="gateway_status">gateway_status() - Composable MCP Gateway</option>
                     </select>
                 </div>
                 
@@ -573,6 +575,15 @@
                     <div class="chapter-desc">Compiles the <code>agentic_terminal</code> package using setuptools and distributes it for local installation.</div>
                 </div>
 
+                <div class="chapter-item" onclick="simulateChapterLogs(5)">
+                    <div class="chapter-header">
+                        <span class="chapter-num">Chapter 5</span>
+                        <span class="chapter-badge">Gateway</span>
+                    </div>
+                    <div class="chapter-title">Composable FastMCP Gateway</div>
+                    <div class="chapter-desc">Mounts <code>agentic_terminal</code> under a <code>terminal</code> namespace with <code>/health</code> and <code>gateway_status</code>.</div>
+                </div>
+
                 <div class="chapter-item" onclick="simulateChapterLogs(6)">
                     <div class="chapter-header">
                         <span class="chapter-num">Chapter 6</span>
@@ -600,13 +611,18 @@
             const argsLabel = document.getElementById("args-label");
             const argInput = document.getElementById("arg-input");
 
-            if (tool === "fetch") {
+            if (tool === "fetch" || tool === "gateway_status") {
                 argsContainer.style.display = "none";
             } else if (tool === "process") {
                 argsContainer.style.display = "block";
                 argsLabel.textContent = "Argument: path (string)";
                 argInput.placeholder = "/path/to/dataset.csv";
                 argInput.value = "/path/to/dataset.csv";
+            } else if (tool === "python_code") {
+                argsContainer.style.display = "block";
+                argsLabel.textContent = "Argument: code (string)";
+                argInput.placeholder = "print('Hello from MCP!')";
+                argInput.value = "print(sum(range(1, 11)))";
             } else if (tool === "search") {
                 argsContainer.style.display = "block";
                 argsLabel.textContent = "Argument: query (string)";
@@ -632,9 +648,13 @@
                 id: msgCounter++
             };
 
-            if (tool !== "fetch") {
-                const keyName = (tool === "process") ? "path" : "query";
-                rpcRequest.params.arguments[keyName] = argVal;
+            if (tool === "process") {
+                rpcRequest.params.arguments.path = argVal;
+            } else if (tool === "search") {
+                rpcRequest.params.arguments.query = argVal;
+            } else if (tool === "python_code") {
+                rpcRequest.params.name = "terminal_python_code";
+                rpcRequest.params.arguments.code = argVal;
             }
 
             // Append request to console
@@ -656,17 +676,27 @@
                 if (tool === "fetch") {
                     rpcResponse.result.content.push({
                         type: "text",
-                        text: '{"data": "Hello MCP!"}'
+                        text: '{"resource": "overview", "status": "healthy"}'
                     });
                 } else if (tool === "process") {
                     rpcResponse.result.content.push({
                         type: "text",
                         text: `Processing: ${argVal || "/path/to/dataset.csv"}`
                     });
+                } else if (tool === "python_code") {
+                    rpcResponse.result.content.push({
+                        type: "text",
+                        text: "55"
+                    });
+                } else if (tool === "gateway_status") {
+                    rpcResponse.result.content.push({
+                        type: "text",
+                        text: '{"gateway": "mcp-gateway", "mounted_namespaces": ["terminal"], "tool_count": 10}'
+                    });
                 } else if (tool === "search") {
                     rpcResponse.result.content.push({
                         type: "text",
-                        text: `Searching DuckDuckGo for: ${argVal || "Latest updates on Model Context Protocol"}`
+                        text: `HTTP MCP search result for: ${argVal || "Latest updates on Model Context Protocol"}`
                     });
                 }
 
@@ -706,6 +736,11 @@
                 appendLine("Successfully installed agentic_terminal-0.1.0", "sys-text");
                 appendLine("$ python test.py", "input-text");
                 appendLine("INFO: Starting MCP server 'FastMCP-08d0' with transport 'stdio'", "output-text");
+            } else if (chapterNum === 5) {
+                appendLine("$ python CH-5_MCP_Gateway/gateway.py", "input-text");
+                appendLine("INFO: Composing FastMCP Gateway with namespace 'terminal'", "sys-text");
+                appendLine("INFO: Health endpoint live at GET /health", "sys-text");
+                appendLine("Tools exposed: ['gateway_status', 'terminal_bash', 'terminal_python_code', ...]", "output-text");
             } else if (chapterNum === 6) {
                 appendLine("$ docker build -t mcp-gateway -f CH-6_MCP_Docker/Dockerfile .", "input-text");
                 appendLine("STEP 1: FROM python:3.11-slim ... done.", "sys-text");
@@ -722,13 +757,23 @@
             const consoleEl = document.getElementById("console");
             const line = document.createElement("div");
             line.className = "line";
-            
+
             if (className === "input-text") {
-                line.innerHTML = `<span class="prompt">$</span> <span class="${className}">${text.replace("$ ", "")}</span>`;
+                const promptSpan = document.createElement("span");
+                promptSpan.className = "prompt";
+                promptSpan.textContent = "$ ";
+                const cmdSpan = document.createElement("span");
+                cmdSpan.className = className;
+                cmdSpan.textContent = text.replace(/^\$\s*/, "");
+                line.appendChild(promptSpan);
+                line.appendChild(cmdSpan);
             } else {
-                line.innerHTML = `<pre class="${className}">${text}</pre>`;
+                const pre = document.createElement("pre");
+                pre.className = className;
+                pre.textContent = text;
+                line.appendChild(pre);
             }
-            
+
             consoleEl.appendChild(line);
         }
 
